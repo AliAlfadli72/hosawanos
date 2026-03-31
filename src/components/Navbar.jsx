@@ -1,140 +1,151 @@
-import { Link, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { Menu, X, MessageCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import Icon from './Icon';
+
+const navLinks = [
+  { to: '/',         label: 'الرئيسية' },
+  { to: '/services', label: 'خدماتنا'  },
+  { to: '/about',    label: 'من نحن'   },
+  { to: '/contact',  label: 'تواصل معنا'},
+];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
-  // Change navbar background on scroll
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const links = [
-    { name: "الرئيسية", path: "/" },
-    { name: "خدماتنا", path: "/services" },
-    { name: "من نحن", path: "/about" },
-    { name: "اتصل بنا", path: "/contact" }
-  ];
+  useEffect(() => {
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  }, [location]);
 
   return (
-    <nav 
-      className={`fixed top-0 w-full z-[100] transition-all duration-300 ${
-        scrolled 
-        ? "bg-white/90 backdrop-blur-md py-3 shadow-lg shadow-slate-200/50" 
-        : "bg-transparent py-5"
-      }`}
-      dir="rtl"
-    >
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+    <>
+      <header
+        style={{
+          position:       'fixed',
+          top: 0, left: 0, right: 0,
+          zIndex:         1000,
+          background:     scrolled ? 'rgba(255,255,255,0.97)' : 'rgba(255,255,255,0.92)',
+          backdropFilter: 'blur(20px)',
+          borderBottom:   scrolled ? '1px solid var(--gray-200)' : '1px solid transparent',
+          boxShadow:      scrolled ? 'var(--shadow-sm)' : 'none',
+          transition:     'all 0.4s cubic-bezier(0.4,0,0.2,1)',
+          padding:        '0 clamp(1rem, 4vw, 2.5rem)',
+        }}
+      >
+        <nav style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 80 }}>
+          {/* Logo */}
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+            <img
+              src="/images/logo.png"
+              alt="حوسة ونص"
+              style={{ height: 54, width: 'auto', objectFit: 'contain' }}
+              onError={e => { e.target.style.display = 'none'; }}
+            />
+          </Link>
 
-        {/* 1. LOGO SECTION */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="bg-primary p-2 rounded-xl rotate-3 group-hover:rotate-0 transition-transform">
-             <span className="text-white font-black text-xl">H</span>
-          </div>
-          <div className="flex flex-col leading-tight">
-            <span className={`text-xl font-black tracking-tighter transition-colors ${scrolled ? "text-slate-900" : "text-slate-900 md:text-white"}`}>
-              حوسة ونـص
-            </span>
-            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Hosa Wa Nos</span>
-          </div>
-        </Link>
-
-        {/* 2. DESKTOP NAVIGATION */}
-        <div className="hidden md:flex items-center gap-8">
-          <ul className="flex gap-8">
-            {links.map((link) => (
-              <li key={link.path} className="relative">
-                <Link
-                  to={link.path}
-                  className={`text-sm font-bold transition-all hover:text-primary ${
-                    location.pathname === link.path
-                      ? "text-primary"
-                      : scrolled ? "text-slate-600" : "text-slate-700 md:text-slate-200"
-                  }`}
+          {/* Desktop Nav */}
+          <ul className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', listStyle: 'none' }}>
+            {navLinks.map(link => (
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  end={link.to === '/'}
+                  style={({ isActive }) => ({
+                    display: 'inline-block', padding: '0.5rem 1.1rem', borderRadius: 'var(--radius-full)',
+                    fontWeight: isActive ? 700 : 500, fontSize: '1rem',
+                    color: isActive ? 'var(--white)' : 'var(--gray-700)',
+                    background: isActive ? 'linear-gradient(135deg,var(--teal),var(--teal-dark))' : 'transparent',
+                    transition: 'var(--transition)',
+                  })}
+                  onMouseEnter={e => { if (!e.currentTarget.style.background.includes('linear')) { e.currentTarget.style.background = 'var(--teal-light)'; e.currentTarget.style.color = 'var(--teal)'; } }}
+                  onMouseLeave={e => { const active = e.currentTarget.getAttribute('aria-current') === 'page'; if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--gray-700)'; } }}
                 >
-                  {link.name}
-                </Link>
-                {/* Active Indicator Dot */}
-                {location.pathname === link.path && (
-                  <motion.div 
-                    layoutId="active-pill"
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"
-                  />
-                )}
+                  {link.label}
+                </NavLink>
               </li>
             ))}
+            <li>
+              <Link to="/contact" className="btn btn-primary" style={{ marginRight: '1rem', padding: '0.6rem 1.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                اطلب خدمتك
+                <Icon icon="mdi:arrow-left" size={18} />
+              </Link>
+            </li>
           </ul>
 
-          <div className="h-6 w-[1px] bg-slate-300/50 mx-2" />
-
-          {/* CTA - WhatsApp Button */}
-          <a
-            href="https://wa.me/963937821012"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-2xl font-bold text-sm shadow-lg shadow-primary/20 hover:scale-105 transition-all active:scale-95"
+          {/* Burger */}
+          <button
+            onClick={() => setMenuOpen(v => !v)}
+            className="burger-btn"
+            aria-label="قائمة التنقل"
+            style={{
+              display: 'none', background: menuOpen ? 'var(--teal-light)' : 'transparent',
+              border: '2px solid var(--gray-200)', borderRadius: 'var(--radius-sm)',
+              width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
+              flexDirection: 'column', gap: 5, padding: 8, cursor: 'pointer', transition: 'var(--transition)',
+            }}
           >
-            <MessageCircle className="w-4 h-4" />
-            اطلب الآن
-          </a>
-        </div>
+            {[0, 1, 2].map(i => (
+              <span key={i} style={{
+                display: 'block', width: i === 1 ? (menuOpen ? 16 : 24) : 24, height: 2,
+                background: 'var(--gray-700)', borderRadius: 2, transition: 'var(--transition)', transformOrigin: 'center',
+                transform: menuOpen ? (i === 0 ? 'rotate(45deg) translate(5px, 5px)' : i === 1 ? 'scaleX(0)' : 'rotate(-45deg) translate(5px, -5px)') : 'none',
+              }} />
+            ))}
+          </button>
+        </nav>
+      </header>
 
-        {/* 3. MOBILE TOGGLE */}
-        <button
-          className={`md:hidden p-2 rounded-xl transition-colors ${scrolled ? "bg-slate-100 text-slate-900" : "bg-white/20 text-slate-900"}`}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+      {/* Mobile Menu */}
+      <div
+        style={{
+          position: 'fixed', top: 80, right: 0, left: 0, zIndex: 999,
+          background: 'rgba(255,255,255,0.98)', backdropFilter: 'blur(20px)',
+          borderBottom: '1px solid var(--gray-200)', boxShadow: 'var(--shadow-lg)',
+          padding: menuOpen ? '1.5rem clamp(1rem,4vw,2.5rem)' : '0',
+          maxHeight: menuOpen ? 400 : 0, overflow: 'hidden',
+          transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
+        }}
+      >
+        <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          {navLinks.map(link => (
+            <li key={link.to}>
+              <NavLink
+                to={link.to}
+                end={link.to === '/'}
+                style={({ isActive }) => ({
+                  display: 'block', padding: '0.85rem 1.25rem', borderRadius: 'var(--radius-md)',
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? 'var(--white)' : 'var(--gray-700)',
+                  background: isActive ? 'linear-gradient(135deg,var(--teal),var(--teal-dark))' : 'transparent',
+                  fontSize: '1.05rem', transition: 'var(--transition)',
+                })}
+              >
+                {link.label}
+              </NavLink>
+            </li>
+          ))}
+          <li style={{ paddingTop: '0.5rem' }}>
+            <Link to="/contact" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+              اطلب خدمتك الآن
+            </Link>
+          </li>
+        </ul>
       </div>
 
-      {/* 4. MOBILE DRAWER */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-slate-100 overflow-hidden shadow-2xl"
-          >
-            <div className="p-6 space-y-4">
-              {links.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setOpen(false)}
-                  className={`block p-4 rounded-2xl font-bold text-lg transition-colors ${
-                    location.pathname === link.path
-                      ? "bg-primary/10 text-primary"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              ))}
-              
-              <a
-                href="https://wa.me/963937821012"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center gap-3 bg-primary text-white w-full py-5 rounded-[1.5rem] font-black text-xl shadow-xl shadow-primary/20"
-              >
-                <MessageCircle className="w-6 h-6" />
-                تواصل معنا واتساب
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+      <style>{`
+        @media (max-width: 900px) {
+          .desktop-nav { display: none !important; }
+          .burger-btn  { display: flex !important; }
+        }
+      `}</style>
+    </>
   );
 }

@@ -1,110 +1,135 @@
-import { Link } from "react-router-dom";
-import { MapPin, Phone, Mail } from "lucide-react";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import Icon from './Icon';
+
+const footerLinks = {
+  'روابط سريعة': [
+    { to: '/',         label: 'الرئيسية'   },
+    { to: '/services', label: 'خدماتنا'   },
+    { to: '/about',    label: 'من نحن'     },
+    { to: '/contact',  label: 'تواصل معنا' },
+  ],
+  'خدماتنا': [
+    { label: 'تنظيف المنازل'       },
+    { label: 'تنظيف المكاتب'       },
+    { label: 'تنظيف السجاد'        },
+    { label: 'تنظيف الواجهات'      },
+    { label: 'خدمات ما بعد البناء' },
+  ],
+};
+
+const socials = [
+  { icon: 'mdi:facebook',  href: '#', color: '#1877f2' },
+  { icon: 'mdi:instagram', href: '#', color: '#e1306c' },
+  { icon: 'mdi:whatsapp',  href: '#', color: '#25d366' },
+  { icon: 'mdi:twitter',   href: '#', color: '#1da1f2' },
+];
+
+const contactItems = [
+  { icon: 'mdi:map-marker',    text: 'حلب، سوريا — المنطقة الصناعية الحرة' },
+  { icon: 'mdi:phone-in-talk', text: '+963 21 000 0000' },
+  { icon: 'mdi:email-outline', text: 'info@hosawanos.com' },
+  { icon: 'mdi:clock-outline', text: 'السبت – الخميس: 8ص – 8م' },
+];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="bg-slate-900 text-white pt-20 pb-10" dir="rtl">
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* TOP SECTION: BRAND & NEWSLETTER */}
-        <div className="grid lg:grid-cols-12 gap-12 pb-16 border-b border-slate-800">
-          <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-3">
-               <div className="bg-primary p-2 rounded-lg rotate-3">
-                  <span className="text-white font-black text-xl">H</span>
-               </div>
-               <h2 className="text-2xl font-black tracking-tight italic">حوسة ونص</h2>
+    <footer style={{ background: 'var(--gray-900)', color: 'var(--gray-300)', fontFamily: 'var(--font-main)' }}>
+      {/* Top CTA band */}
+      <div style={{ background: 'linear-gradient(135deg, var(--teal), #0b7a6e)', padding: '2.5rem clamp(1rem,4vw,2.5rem)' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div>
+            <h3 style={{ color: 'white', fontWeight: 800, fontSize: '1.4rem', marginBottom: '0.25rem' }}>هل أنت مستعد للخطوة التالية؟</h3>
+            <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1rem' }}>تواصل معنا اليوم واحصل على عرض سعر مجاني</p>
+          </div>
+          <Link to="/contact" className="btn btn-lime btn-lg" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Icon icon="mdi:phone-in-talk" size={20} />
+            تواصل معنا الآن
+          </Link>
+        </div>
+      </div>
+
+      {/* Main body */}
+      <div style={{ padding: '4rem clamp(1rem,4vw,2.5rem) 2rem' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '3rem' }}>
+
+          {/* Brand */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
+              <img src="/images/logo.png" alt="حوسة ونص" style={{ height: 52, width: 'auto', objectFit: 'contain' }} onError={e => { e.target.style.display = 'none'; }} />
             </div>
-            <p className="text-slate-400 text-lg leading-relaxed max-w-md">
-              نحن لا نقدم مجرد خدمات تنظيف، بل نصنع بيئة تليق براحتك. انطلقنا من حلب لنضع معايير جديدة في العناية بالمنزل والمنشآت.
+            <p style={{ lineHeight: 1.8, fontSize: '0.95rem', color: 'var(--gray-300)', marginBottom: '1.5rem' }}>
+              من قلب حلب، نُعيد تعريف مفهوم العناية بالمنزل. شريكك الموثوق لبيئة صحية ومنظمة.
             </p>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {socials.map(s => (
+                <a
+                  key={s.icon} href={s.href}
+                  style={{ width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.08)', color: 'white', transition: 'var(--transition)', border: '1px solid rgba(255,255,255,0.1)' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = s.color; e.currentTarget.style.transform = 'translateY(-3px)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+                  aria-label={s.icon}
+                >
+                  <Icon icon={s.icon} size={18} />
+                </a>
+              ))}
+            </div>
           </div>
 
-          <div className="lg:col-span-7 bg-slate-800/50 p-8 rounded-[2rem] border border-slate-700/50">
-            <h3 className="text-xl font-bold mb-4">هل لديك استفسار سريع؟</h3>
-            <p className="text-slate-400 mb-6">اترك بريدك الإلكتروني وسيقوم فريقنا بالتواصل معك لتنسيق معاينة مجانية.</p>
-            <form className="flex flex-col sm:flex-row gap-3">
-              <input 
-                type="email" 
-                placeholder="بريدك الإلكتروني" 
-                className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 flex-grow focus:ring-2 focus:ring-primary outline-none transition-all"
-              />
-              <button className="bg-primary hover:bg-primary/90 text-white font-bold px-8 py-3 rounded-xl transition-all">
-                اشترك الآن
-              </button>
-            </form>
-          </div>
-        </div>
+          {/* Link columns */}
+          {Object.entries(footerLinks).map(([title, links]) => (
+            <div key={title}>
+              <h4 style={{ color: 'white', fontWeight: 700, fontSize: '1.1rem', marginBottom: '1.25rem', paddingBottom: '0.75rem', borderBottom: '2px solid var(--teal)' }}>{title}</h4>
+              <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                {links.map(link => (
+                  <li key={link.label}>
+                    {link.to ? (
+                      <Link
+                        to={link.to}
+                        style={{ color: 'var(--gray-300)', fontSize: '0.95rem', transition: 'var(--transition)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = 'var(--lime)'; e.currentTarget.style.paddingRight = '4px'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = 'var(--gray-300)'; e.currentTarget.style.paddingRight = '0'; }}
+                      >
+                        <Icon icon="mdi:chevron-left" size={16} color="var(--teal)" />
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <span style={{ color: 'var(--gray-300)', fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <Icon icon="mdi:chevron-left" size={16} color="var(--teal)" />
+                        {link.label}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-        {/* MIDDLE SECTION: LINKS */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 py-16">
-          
+          {/* Contact */}
           <div>
-            <h4 className="font-black text-lg mb-6 border-r-4 border-primary pr-3">روابط سريعة</h4>
-            <ul className="space-y-4 text-slate-400">
-              {["الرئيسية", "الخدمات", "عن حوسة ونص", "تواصل معنا"].map((link) => (
-                <li key={link}>
-                  <Link to="#" className="hover:text-primary hover:translate-x-[-5px] transition-all inline-block">
-                    {link}
-                  </Link>
+            <h4 style={{ color: 'white', fontWeight: 700, fontSize: '1.1rem', marginBottom: '1.25rem', paddingBottom: '0.75rem', borderBottom: '2px solid var(--teal)' }}>معلومات التواصل</h4>
+            <ul style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {contactItems.map(item => (
+                <li key={item.icon} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'linear-gradient(135deg, var(--teal), #097a6d)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
+                    <Icon icon={item.icon} size={18} color="white" />
+                  </div>
+                  <span style={{ color: 'var(--gray-300)', fontSize: '0.9rem', lineHeight: 1.6 }}>{item.text}</span>
                 </li>
               ))}
             </ul>
           </div>
-
-          <div>
-            <h4 className="font-black text-lg mb-6 border-r-4 border-primary pr-3">أهم الخدمات</h4>
-            <ul className="space-y-4 text-slate-400">
-              {["التنظيف العميق", "التعقيم الطبي", "صيانة المرافق", "نقل الأثاث"].map((service) => (
-                <li key={service}>
-                  <Link to="#" className="hover:text-primary hover:translate-x-[-5px] transition-all inline-block">
-                    {service}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="col-span-2">
-            <h4 className="font-black text-lg mb-6 border-r-4 border-primary pr-3">معلومات التواصل</h4>
-            <ul className="space-y-4">
-              <li className="flex items-center gap-4 text-slate-400 group">
-                <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center group-hover:text-primary">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <span>حلب - دوار الكرة الأرضية - باتجاه فيس الدولة</span>
-              </li>
-              <li className="flex items-center gap-4 text-slate-400 group">
-                <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center group-hover:text-primary">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <span className="dir-ltr">+963 937 821 012</span>
-              </li>
-              <li className="flex items-center gap-4 text-slate-400 group">
-                <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center group-hover:text-primary">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <span>info@hosawanos.com</span>
-              </li>
-            </ul>
-          </div>
-
         </div>
+      </div>
 
-        {/* BOTTOM SECTION: COPYRIGHT */}
-        <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-sm">
-          <p>© {currentYear} شركة حوسة ونص. جميع الحقوق محفوظة.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-white transition-colors">سياسة الخصوصية</a>
-            <a href="#" className="hover:text-white transition-colors">شروط الخدمة</a>
-          </div>
-          <p className="font-medium text-slate-400">
-            صنع بكل <span className="text-red-500">♥</span> في حلب
-          </p>
+      {/* Bottom bar */}
+      <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', padding: '1.25rem clamp(1rem,4vw,2.5rem)', textAlign: 'center', fontSize: '0.85rem', color: 'var(--gray-500)' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span>© {new Date().getFullYear()} حوسة ونص. جميع الحقوق محفوظة.</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            صُنع بـ <Icon icon="mdi:heart" size={16} color="var(--teal)" /> في حلب
+          </span>
         </div>
-
       </div>
     </footer>
   );
